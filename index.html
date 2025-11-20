@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكشافة: أسلوب حياة - Scouting: A Way of Life</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل مكتبة Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- تحميل مكتبة GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f7f7f7; /* خلفية فاتحة */
+        }
+        .scout-primary {
+            background-color: #10B981; /* زمردي - لون الكشافة الأساسي */
+        }
+        .scout-secondary {
+            color: #FBBF24; /* كهرماني - لون ثانوي */
+        }
+        .section-card {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            border-right: 5px solid #10B981; /* خط جانبي مميز */
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        /* تصميم خاص لقائمة الأهداف والقوانين */
+        .scout-list li {
+            position: relative;
+            padding-right: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .scout-list li::before {
+            content: '★'; /* رمز نجمة كشافة */
+            color: #10B981;
+            font-weight: bold;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+        /* ستايل خاص لقسم GSAP و Three.js */
+        #motto-container {
+            position: relative;
+            height: 50vh; /* ارتفاع متوسط للقسم */
+            min-height: 300px;
+            overflow: hidden;
+            border-radius: 1rem;
+        }
+        #threejs-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        #motto-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.6); /* طبقة شفافة للتأكد من وضوح النص */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- شريط التنقل العلوي -->
+    <header class="scout-primary text-white p-4 shadow-lg sticky top-0 z-30">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">الكشافة: أسلوب حياة</h1>
+            <nav>
+                <a href="#definition" class="mx-2 hover:text-yellow-300 transition duration-300">ما هي الكشافة؟</a>
+                <a href="#principles" class="mx-2 hover:text-yellow-300 transition duration-300">مبادئ وأهداف</a>
+                <a href="#skills" class="mx-2 hover:text-yellow-300 transition duration-300">المهارات والأنواع</a>
+                <a href="#join" class="mx-2 bg-yellow-400 text-gray-900 py-1 px-3 rounded-full hover:bg-yellow-300 transition duration-300">انضم إلينا</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- القسم الرئيسي (البطل) -->
+    <main class="container mx-auto p-4 md:p-8">
+        <section id="hero" class="scout-primary text-white text-center p-12 my-8 rounded-xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-4">معاً نصنع جيلاً قادراً على التحديات</h2>
+            <p class="text-xl md:text-2xl opacity-90">اكتشف روح المغامرة، القيادة، والعمل الجماعي.</p>
+            <a href="#join" class="mt-6 inline-block bg-yellow-400 text-gray-900 font-bold py-3 px-8 rounded-full text-lg shadow-lg hover:bg-yellow-300 transition duration-300 transform hover:scale-105">كن كشافاً اليوم!</a>
+        </section>
+
+        <!-- 1. تعريف الكشافة -->
+        <section id="definition" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">تعريف الكشافة</h2>
+            <div class="section-card">
+                <p class="text-xl leading-relaxed text-gray-700">
+                    <span class="text-2xl font-extrabold text-green-700">الكشافة</span> هي حركة شبابية تربوية عالمية، تهدف إلى تنمية قدرات الفرد جسدياً وروحياً وعقلياً واجتماعياً، من خلال أنشطة ممتعة تعتمد على الطبيعة والعمل الجماعي والانضباط.
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. أهداف الكشافة -->
+        <section id="goals" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">أهداف الكشافة السامية</h2>
+            <div class="section-card">
+                <ul class="scout-list grid md:grid-cols-2 gap-4 text-lg">
+                    <li>تنمية روح القيادة وتحمل المسؤولية.</li>
+                    <li>تعزيز روح التطوع وبناء الثقة بالنفس.</li>
+                    <li>تنمية مهارات التعاون والعمل الجماعي.</li>
+                    <li>تعلم مهارات الحياة والبقاء في الطبيعة.</li>
+                    <li>خدمة المجتمع وتنمية روح العطاء.</li>
+                    <li>تعزيز الأخلاق والسلوك القويم.</li>
+                    <li>تقوية اللياقة البدنية والصحة العامة.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 3. مبادئ الكشافة الأساسية -->
+        <section id="principles" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">مبادئ الكشافة الأساسية</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- المبدأ الأول -->
+                <div class="section-card text-center border-t-8 border-green-600 border-r-0">
+                    <div class="text-5xl mb-3 text-green-600">🕋</div>
+                    <h3 class="text-2xl font-bold mb-2">نحو الله</h3>
+                    <p class="text-gray-600">(الالتزام بالقيم الروحية والأخلاق السليمة).</p>
+                </div>
+                <!-- المبدأ الثاني -->
+                <div class="section-card text-center border-t-8 border-green-600 border-r-0">
+                    <div class="text-5xl mb-3 text-green-600">🤝</div>
+                    <h3 class="text-2xl font-bold mb-2">نحو الآخرين</h3>
+                    <p class="text-gray-600">(خدمة المجتمع واحترام الآخرين ومساعدة المحتاجين).</p>
+                </div>
+                <!-- المبدأ الثالث -->
+                <div class="section-card text-center border-t-8 border-green-600 border-r-0">
+                    <div class="text-5xl mb-3 text-green-600">💪</div>
+                    <h3 class="text-2xl font-bold mb-2">نحو الذات</h3>
+                    <p class="text-gray-600">(العمل على تطوير النفس وتنمية المهارات والالتزام).</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 4. قانون الكشافة -->
+        <section id="law" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">قانون الكشافة (10 نقاط)</h2>
+            <div class="section-card">
+                <ul class="scout-list grid md:grid-cols-2 gap-4 text-lg">
+                    <li>الكشاف صادق.</li>
+                    <li>الكشاف مخلص لوطنه وعائلته.</li>
+                    <li>الكشاف نافع ويساعد الآخرين.</li>
+                    <li>الكشاف صديق الجميع ولا يسيء لأحد.</li>
+                    <li>الكشاف مهذب.</li>
+                    <li>الكشاف يحافظ على الطبيعة.</li>
+                    <li>الكشاف مطيع ويحترم الآخرين.</li>
+                    <li>الكشاف بشوش ومتفائل.</li>
+                    <li>الكشاف مجتهد ومثابر.</li>
+                    <li>الكشاف نقي في القول والفعل.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 5. مهارات الكشافة الأساسية -->
+        <section id="skills" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">مهارات الكشافة الأساسية</h2>
+            <p class="text-center text-lg mb-6 text-gray-600">هي مهارات يتعلمها الكشاف ليصبح قادراً على الاعتماد على الذات في الطبيعة.</p>
+            <div class="section-card">
+                <ul class="scout-list grid md:grid-cols-2 gap-4 text-lg">
+                    <li>مهارات الحبال والعقد (الربطات).</li>
+                    <li>مهارات التخييم ونصب الخيام.</li>
+                    <li>إشعال النار بطرق آمنة.</li>
+                    <li>قراءة الخريطة والبوصلة.</li>
+                    <li>الإسعافات الأولية.</li>
+                    <li>العمل الجماعي وقيادة الفرق.</li>
+                    <li>الترحال والمشي في الطبيعة.</li>
+                    <li>مهارات البقاء في البرية.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 6. و 7. أنواع وأنشطة الكشافة -->
+        <section id="types-activities" class="my-12">
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- أنواع الكشافة -->
+                <div class="section-card">
+                    <h3 class="text-3xl font-bold text-gray-900 mb-4 border-b pb-2 border-green-200">أنواع الكشافة (المراحل العمرية)</h3>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-xl font-bold text-green-700 mb-2">مراحل الشباب (الأولاد):</h4>
+                        <ul class="list-disc pr-8 text-lg text-gray-700 space-y-1">
+                            <li>الأشبال (6 - 11 سنة)</li>
+                            <li>الكشاف (12 - 15 سنة)</li>
+                            <li>الكشاف المتقدم (15 - 18 سنة)</li>
+                            <li>الجوال (18 - 23 سنة)</li>
+                            <li>القادة (هم كبار الفريق)</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-xl font-bold text-green-700 mb-2">مراحل الفتيات (المرشدات):</h4>
+                        <ul class="list-disc pr-8 text-lg text-gray-700 space-y-1">
+                            <li>براعم (6 - 11 سنة)</li>
+                            <li>زهور (12 - 15 سنة)</li>
+                            <li>مرشدات (15 - 18 سنة)</li>
+                            <li>الجوالات (18 - 23 سنة)</li>
+                            <li>القائيدات (كبار الفريق)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- أنشطة الكشافة -->
+                <div class="section-card">
+                    <h3 class="text-3xl font-bold text-gray-900 mb-4 border-b pb-2 border-green-200">أنشطة الكشافة المميزة</h3>
+                    <ul class="scout-list text-lg space-y-3">
+                        <li>مخيمات ومعسكرات (صيفية وشتوية).</li>
+                        <li>رحلات كشفية استكشافية.</li>
+                        <li>مسابقات الحبال والعقد.</li>
+                        <li>ألعاب رياضية وتربوية لتنمية المهارات.</li>
+                        <li>خدمة مجتمع وزيارات خيرية.</li>
+                        <li>تدريب على الإسعافات الأولية المتقدمة.</li>
+                        <li>فعاليات بيئية وتنظيف الأماكن العامة.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. الأدوات الأساسية للكشاف -->
+        <section id="tools" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">الأدوات الأساسية للكشاف</h2>
+            <div class="section-card max-w-4xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-lg font-medium">
+                    <div class="p-3 bg-green-50 rounded-lg shadow-inner"><span class="text-2xl">🎖️</span><br>شارة الكشاف والزي الرسمي</div>
+                    <div class="p-3 bg-green-50 rounded-lg shadow-inner"><span class="text-2xl">🧭</span><br>بوصلة</div>
+                    <div class="p-3 bg-green-50 rounded-lg shadow-inner"><span class="text-2xl">🔗</span><br>حبل (طويل وقوي)</div>
+                    <div class="p-3 bg-green-50 rounded-lg shadow-inner"><span class="text-2xl">🩹</span><br>حقيبة إسعافات أولية</div>
+                    <div class="p-3 bg-green-50 rounded-lg shadow-inner"><span class="text-2xl">💧</span><br>زجاجة ماء (للبقاء)</div>
+                    <div class="p-3 bg-green-50 rounded-lg shadow-inner"><span class="text-2xl">🔦</span><br>كشاف ضوئي</div>
+                    <div class="p-3 bg-green-50 rounded-lg shadow-inner"><span class="text-2xl">📝</span><br>دفتر تدوين وقلم</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. الجمل المزينة (GSAP + Three.js Section) -->
+        <section id="mottos" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">أقوال الكشافة الخالدة</h2>
+            <div id="motto-container">
+                <canvas id="threejs-canvas"></canvas>
+                <div id="motto-content">
+                    <div class="space-y-4 text-white text-shadow-lg">
+                        <p class="text-2xl md:text-3xl font-extrabold tracking-wider">
+                            الكشافة ليست نشاطاً بل هي أسلوب حياة، يصنع ويعلم كيفية تحمل المسؤولية بروح التعاون وحب الخير.
+                        </p>
+                        <p class="text-xl md:text-2xl font-semibold opacity-90">
+                            "معاً نصنع جيلاً قادراً على التحديات وقلبه دوماً مستعد."
+                        </p>
+                        <p class="text-lg md:text-xl opacity-80">
+                            "في كل خطوة كشاف نترك أثراً طيباً لا يُنسى."
+                        </p>
+                        <p class="text-lg md:text-xl opacity-80">
+                            "الكشافة طريق يبدأ بالانضباط وينتهي بقائد صادق، شجاع وأمين."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. قسم الحجز والانضمام -->
+        <section id="join" class="my-12">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center">انضم إلى عائلتنا الكشفية!</h2>
+            <div class="section-card max-w-2xl mx-auto border-t-8 border-yellow-500 border-r-0">
+                <form id="join-form" onsubmit="handleFormSubmission(event)" class="space-y-6">
+                    <div>
+                        <label for="scoutName" class="block text-lg font-medium text-gray-700 mb-2">اسم الكشاف/المرشدة:</label>
+                        <input type="text" id="scoutName" name="scoutName" required 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" 
+                               placeholder="الاسم كاملاً">
+                    </div>
+                    <div>
+                        <label for="age" class="block text-lg font-medium text-gray-700 mb-2">العمر (سنوات):</label>
+                        <input type="number" id="age" name="age" required min="6" max="23" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" 
+                               placeholder="يجب أن يكون بين 6 و 23">
+                    </div>
+                    <div>
+                        <label for="phone" class="block text-lg font-medium text-gray-700 mb-2">رقم الهاتف:</label>
+                        <input type="tel" id="phone" name="phone" required 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" 
+                               placeholder="مثال: 05xxxxxxx">
+                    </div>
+                    <div>
+                        <label for="contactDetails" class="block text-lg font-medium text-gray-700 mb-2">بيانات التواصل (بريد إلكتروني / عنوان):</label>
+                        <input type="text" id="contactDetails" name="contactDetails" required 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" 
+                               placeholder="البريد الإلكتروني أو العنوان">
+                    </div>
+                    <div>
+                        <label for="desire" class="block text-lg font-medium text-gray-700 mb-2">رغبة الانضمام (ما الذي تتطلع لتعلمه؟):</label>
+                        <textarea id="desire" name="desire" rows="4" 
+                                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" 
+                                  placeholder="اكتب باختصار لماذا تريد الانضمام إلى الكشافة..."></textarea>
+                    </div>
+                    
+                    <button type="submit" id="submitButton"
+                            class="w-full scout-primary text-white font-bold py-3 rounded-lg hover:bg-green-700 transition duration-300 transform hover:scale-[1.01] shadow-xl">
+                        تسجيل طلب الانضمام
+                    </button>
+                    
+                    <div id="message-box" class="hidden p-4 mt-4 text-center text-green-800 bg-green-100 border border-green-400 rounded-lg" role="alert">
+                        <!-- رسالة النجاح ستظهر هنا -->
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="scout-primary text-white p-6 text-center mt-12">
+        <p>&copy; 2025 الكشافة: أسلوب حياة. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // تعريف متغيرات Firebase
+        let db;
+        let auth;
+        let userId = null;
+        // يتم توفير هذه المتغيرات بشكل تلقائي
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-scouting-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // دالة التعامل مع إرسال النموذج (Form Submission)
+        async function handleFormSubmission(event) {
+            event.preventDefault(); // منع الإرسال الافتراضي
+
+            const name = document.getElementById('scoutName').value;
+            const age = parseInt(document.getElementById('age').value);
+            const phone = document.getElementById('phone').value;
+            const contactDetails = document.getElementById('contactDetails').value;
+            const desire = document.getElementById('desire').value;
+            const msgBox = document.getElementById('message-box');
+
+            // تحقق بسيط من العمر
+            if (age < 6 || age > 23) {
+                msgBox.className = 'p-4 mt-4 text-center text-red-800 bg-red-100 border border-red-400 rounded-lg';
+                msgBox.textContent = 'خطأ: يجب أن يكون العمر بين 6 و 23 عاماً للمراحل الكشفية.';
+                msgBox.classList.remove('hidden');
+                return;
+            }
+
+            // التحقق من تهيئة قاعدة البيانات وهوية المستخدم
+            if (!db || !userId || !auth.currentUser) {
+                msgBox.className = 'p-4 mt-4 text-center text-red-800 bg-red-100 border border-red-400 rounded-lg';
+                msgBox.textContent = 'خطأ: لم يتم تسجيل الدخول أو تهيئة قاعدة البيانات. يرجى الانتظار والمحاولة مرة أخرى.';
+                msgBox.classList.remove('hidden');
+                console.error("Firebase or User ID not ready.");
+                return;
+            }
+
+            try {
+                // تجميع بيانات طلب الانضمام
+                const joinRequestData = {
+                    scoutName: name,
+                    age: age,
+                    phone: phone,
+                    contactDetails: contactDetails,
+                    desire: desire,
+                    timestamp: new Date()
+                };
+
+                // المسار الموصى به لتخزين البيانات الخاصة بالمستخدم
+                // /artifacts/{appId}/users/{userId}/join_requests
+                const collectionPath = `artifacts/${appId}/users/${userId}/join_requests`;
+                
+                // إضافة البيانات إلى Firestore
+                await addDoc(collection(db, collectionPath), joinRequestData);
+
+                // رسالة النجاح
+                msgBox.className = 'p-4 mt-4 text-center text-green-800 bg-green-100 border border-green-400 rounded-lg';
+                msgBox.textContent = `شكراً لك، ${name}! تم تسجيل طلب انضمامك بنجاح في قاعدة البيانات. سيتم التواصل معك قريباً لبدء رحلتك الكشفية!`;
+                msgBox.classList.remove('hidden');
+
+                // مسح الحقول بعد ثوانٍ قليلة
+                setTimeout(() => {
+                    document.getElementById('join-form').reset();
+                    msgBox.classList.add('hidden');
+                }, 6000);
+
+            } catch (e) {
+                console.error("Error adding document to Firestore: ", e);
+                msgBox.className = 'p-4 mt-4 text-center text-red-800 bg-red-100 border border-red-400 rounded-lg';
+                msgBox.textContent = `خطأ في إرسال البيانات: ${e.message}. يرجى التحقق من اتصالك والمحاولة مجدداً.`;
+                msgBox.classList.remove('hidden');
+            }
+        }
+        
+        // ربط الدالة بالنافذة لتكون متاحة للـ onsubmit
+        window.handleFormSubmission = handleFormSubmission;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // تهيئة Firebase في حال توفر الإعدادات
+            if (firebaseConfig) {
+                setLogLevel('Debug');
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // توقيع الدخول باستخدام الرمز المخصص أو الدخول المجهول
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        console.log("Authenticated with user ID:", userId);
+                    } else {
+                        // محاولة تسجيل الدخول
+                        if (initialAuthToken) {
+                            signInWithCustomToken(auth, initialAuthToken).catch(error => {
+                                console.error("Firebase Custom Token Sign In Error:", error);
+                                signInAnonymously(auth).catch(err => console.error("Anonymous Sign In Error:", err));
+                            });
+                        } else {
+                            signInAnonymously(auth).catch(error => console.error("Anonymous Sign In Error:", error));
+                        }
+                    }
+                });
+
+                // تفعيل التحقق من العمر (لضمان عمل min/max في كل المتصفحات)
+                const ageInput = document.getElementById('age');
+                if (ageInput) {
+                    ageInput.addEventListener('input', (e) => {
+                        const value = parseInt(e.target.value);
+                        if (value < 6) e.target.value = 6;
+                        if (value > 23) e.target.value = 23;
+                    });
+                }
+            } else {
+                console.error("Firebase configuration is missing. Cannot initialize Firebase.");
+                const submitButton = document.getElementById('submitButton');
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'خطأ: النظام غير متصل بقاعدة البيانات';
+                    submitButton.classList.add('bg-red-500', 'hover:bg-red-500');
+                }
+            }
+            
+            // ----------------------------------------------------------------
+            // 9. إعداد GSAP و Three.js للخلفية المزينة (بدون تغيير)
+            // ----------------------------------------------------------------
+            const container = document.getElementById('motto-container');
+            const canvas = document.getElementById('threejs-canvas');
+            if (!container || !canvas) return;
+
+            let scene, camera, renderer, cube, ambientLight, directionalLight;
+
+            function initThreeJS() {
+                scene = new THREE.Scene();
+                const aspectRatio = container.clientWidth / container.clientHeight;
+                camera = new THREE.PerspectiveCamera(75, aspectRatio, 0.1, 1000);
+                camera.position.z = 5;
+
+                renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+                
+                ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+                scene.add(ambientLight);
+
+                directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(0, 5, 5);
+                scene.add(directionalLight);
+
+                const geometry = new THREE.DodecahedronGeometry(1.5, 0); 
+                const material = new THREE.MeshStandardMaterial({
+                    color: 0x10B981, 
+                    flatShading: true,
+                    metalness: 0.2,
+                    roughness: 0.5
+                });
+                cube = new THREE.Mesh(geometry, material);
+                scene.add(cube);
+                
+                gsap.to(cube.rotation, { 
+                    x: Math.PI * 2, 
+                    y: Math.PI * 2, 
+                    duration: 20, 
+                    ease: "none", 
+                    repeat: -1 
+                });
+
+                gsap.to(camera.position, {
+                    z: 6,
+                    duration: 10,
+                    yoyo: true,
+                    repeat: -1,
+                    ease: "sine.inOut"
+                });
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                renderer.render(scene, camera);
+            }
+
+            function onWindowResize() {
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height);
+            }
+
+            initThreeJS();
+            animate();
+            
+            window.addEventListener('resize', onWindowResize, false);
+            window.matchMedia("(orientation: portrait)").addEventListener("change", () => {
+                setTimeout(onWindowResize, 300); 
+            });
+        });
+    </script>
+</body>
+</html>
